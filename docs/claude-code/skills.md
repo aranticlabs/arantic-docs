@@ -192,7 +192,7 @@ The open standard for Agent Skills defines YAML frontmatter keys in `SKILL.md`. 
 - **`arguments`** (optional): Named positional arguments for `$name` substitution in skill content. Accepts a space-separated string or a YAML list. Names map to argument positions in order. Example: `arguments: [issue, branch]` maps `$issue` to the first argument and `$branch` to the second.
 - **`disable-model-invocation`** (optional): Set to `true` to prevent Claude from automatically loading this skill. Only you can invoke it with `/skill-name`. Use for workflows with side effects like `/deploy`.
 - **`user-invocable`** (optional): Set to `false` to hide from the `/` menu. Use for background knowledge users shouldn't invoke directly.
-- **`allowed-tools`** (optional): Pre-approves tools Claude may call without a permission prompt during the turn that invokes the skill (space/comma-separated or YAML list). It does not restrict other tools, and the grant clears after your next message.
+- **`allowed-tools`** (optional): Pre-approves tools Claude may call without a permission prompt during the turn that invokes the skill (space/comma-separated or YAML list). It does not restrict other tools, and the grant clears after your next message. To let scheduled tasks and `/loop` run a skill that declares `allowed-tools` or hooks unattended, add `Skill(name)` to `permissions.allow` (v2.1.325+).
 - **`disallowed-tools`** (optional): Removes tools from Claude's pool while the skill is active (space/comma-separated or YAML list). Clears after your next message.
 - **`model`** (optional): Selects which Claude model runs when this skill is in use.
 - **`effort`** (optional): Effort level for this skill. Options: `low`, `medium`, `high`, `xhigh`, `max`. Overrides the session effort level. Available levels depend on the active model.
@@ -753,7 +753,13 @@ Reads the project's PRD (if one exists), interviews the user about team size, ro
 
 ## Finding more skills
 
-The skills on this page are a starting point. There are several good places to discover more.
+The skills on this page are a starting point. There are several good places to discover more:
+
+| Source | Scope | Verification / Safety |
+| --- | --- | --- |
+| **[anthropics/skills](https://github.com/anthropics/skills)** | Official reference skills & spec | Maintained by Anthropic |
+| **[Skills Marketplace (SkillsMP)](https://skillsmp.com/)** | 270,000+ community GitHub skills | Filters repos with `<2` stars |
+| **[Agent Skills Hub (`agentskillshub.top`)](https://agentskillshub.top/)** | 276,000+ skills & MCP servers (8h GitHub sync) | 138,000+ security-graded against [44 published rules](https://agentskillshub.top/how-we-grade/) + open dataset ([DOI: 10.5281/zenodo.21292799](https://doi.org/10.5281/zenodo.21292799)) |
 
 ### Official: Anthropic Skills repository
 
@@ -780,7 +786,7 @@ A few things to keep in mind when using community skills:
 
 ### Community: Agent Skills Hub
 
-[Agent Skills Hub](https://agentskillshub.top/) is an open-source directory of 262,000+ agent skills, MCP servers and agent tools, refreshed from public GitHub repositories every 8 hours. Popular entries are security-graded against 42 published rules, which can help with the "review before installing" step above. Like SkillsMP, it is an independent community project and is not affiliated with Anthropic.
+[Agent Skills Hub](https://agentskillshub.top/) ([zhuyansen/agent-skills-hub](https://github.com/zhuyansen/agent-skills-hub), MIT) is an open-source directory of 276,000+ agent skills, MCP servers and agent tools, refreshed from public GitHub repositories every 8 hours. Over 138,000 entries are security-graded against 44 published rules ([how-we-grade](https://agentskillshub.top/how-we-grade/)) alongside 358 live hands-on scenario tests, which can help with the "review before installing" step above. Like SkillsMP, it is an independent community project and is not affiliated with Anthropic.
 
 ## Using skills with other tools
 
