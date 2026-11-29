@@ -124,6 +124,20 @@ claude mcp logout <name>    # Clear the stored credentials
 
 For example, `claude mcp login sentry` opens the browser flow for a server named `sentry`. On a machine with no browser available (such as an SSH session or a Linux host with no display server), the command prints the authorization URL instead: open it on your local machine and paste the full redirect URL back at the prompt. Pass `--no-browser` to force this URL prompt even when a local browser is detected.
 
+### Skills from MCP servers (beta)
+
+An MCP server can also provide [skills](./skills) alongside its tools, through the MCP Skills extension. This works for claude.ai connectors, servers you add, and servers from plugins, and requires Claude Code v2.1.331 or later. Type `/` (or run `/skills`) to find them. A server skill's name is `<server>:<skill>`, so a `pdf` skill on a server named `docs` runs as:
+
+```text
+/docs:pdf report.pdf
+```
+
+What to know before you rely on them:
+
+- **Approvals:** in auto mode the classifier decides whether a skill loads; in Manual or `acceptEdits` mode you get a prompt, and **Allow this version** skips it until the server changes the skill. Permission rules such as `Skill(mcp__docs__*)` (deny, ask, or allow) or `Skill(docs:pdf)` (deny one skill) control a server's skills.
+- **Availability:** on by default for Pro, Max, and Ultra logins; off for Team and Enterprise until an admin turns them on (`disableDirectMcpSkills: false` in managed settings for non-connector servers). They need a Fable model, or Opus 4.8, Sonnet 5, Haiku 5.5, or later, on a direct Anthropic connection, and are not supported in `claude -p`, cloud sessions, GitHub Actions, the Agent SDK, or on cloud providers.
+- **Trust:** skills can direct Claude to run code and servers can change them at any time. Only Directory and (on Enterprise, when enabled) custom connectors are security-scanned, so add only servers you trust.
+
 ## Recommended daily-use servers
 
 If you are new to MCP, start with these five servers. They cover the most common needs and work well together in a **Research, Debug, Document** workflow:

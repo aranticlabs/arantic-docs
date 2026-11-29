@@ -282,6 +282,8 @@ git status --short
 
 To disable shell command execution in skills (for security in managed environments), set `"disableSkillShellExecution": true` in your settings. Each command is replaced with `[shell command execution disabled by policy]` instead of being run. Bundled and managed skills are not affected.
 
+To log or selectively block injected commands instead, use a [`PreSkillShellCommand` hook](./hooks) (v2.1.332+). `PreToolUse` hooks do not fire for injected commands.
+
 ### Using Scripts Efficiently
 
 Helper scripts next to `SKILL.md` can run without dumping their full source into the model context. When Claude invokes them through the shell, you mostly pay tokens for what the process prints (and any errors you surface), not for the script body. In the skill instructions, say clearly to **run** the file, not to open it and summarize or rewrite it.
@@ -413,6 +415,10 @@ Skills compound when a team or organization runs the same definitions. This walk
     Video length: about 4 minutes
   </figcaption>
 </figure>
+
+### Skills from MCP servers
+
+MCP servers can also provide skills (public beta, v2.1.331+). They appear in the `/` menu as `<server>:<skill>`, alongside your own skills. Claude gets no `allowed-tools` grant from an MCP skill, and an `allow` rule for the skill's name does not skip its prompt (set a rule for its server instead). See [Skills from MCP servers](./mcp#skills-from-mcp-servers-beta) for approvals and availability.
 
 ### Skills and Subagents
 

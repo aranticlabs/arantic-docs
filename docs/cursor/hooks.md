@@ -517,7 +517,7 @@ Cloud Agents run **command-based project hooks** from `.cursor/hooks.json` in yo
 
 Supported in the cloud: `beforeShellExecution`, `afterShellExecution`, `beforeReadFile`, `afterFileEdit`, `preToolUse`, `postToolUse`, `postToolUseFailure`, `subagentStart`, `subagentStop`, `beforeSubmitPrompt`, `preCompact`, `afterAgentResponse`, `afterAgentThought`, `stop`.
 
-Not available: `sessionStart`, `sessionEnd`, `beforeMCPExecution`, `afterMCPExecution`, Tab hooks, and `workspaceOpen`. Self-hosted workers do fire `sessionStart` and `sessionEnd` when a session claims and releases the worker. See [Cloud Agents & Automations](./cloud-agents.md).
+Not available: `sessionStart`, `sessionEnd`, `beforeMCPExecution`, `afterMCPExecution`, Tab hooks, and `workspaceOpen`. Self-Hosted Machines workers (Pools and My Machines) behave differently: they fire `sessionStart` and `sessionEnd` when a session claims and releases the worker, fire `beforeMCPExecution` / `afterMCPExecution` for MCP servers the worker runs, and also run user hooks from `~/.cursor/hooks.json` in the worker machine's own home folder. See [Cloud Agents & Automations](./cloud-agents.md).
 
 ## Team distribution
 
