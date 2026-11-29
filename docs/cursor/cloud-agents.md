@@ -63,7 +63,7 @@ Before anyone can start a cloud agent, a Cursor account admin connects source co
 
 Cursor's documentation is blunt about this: not configuring an environment for your cloud agents is like not giving your engineers a computer. An agent that can write code but cannot run tests or reach services cannot close the loop.
 
-Two ways to configure an environment, both created from the Cloud Agents dashboard (**Environments**):
+Two ways to configure an environment, both created from the Cloud Agents dashboard (**Environments**). To script environments instead, use the `/v1/environments` endpoints of the [Cloud Agents API](#cloud-agents-api-and-webhooks).
 
 | Option                               | When to use                                                                                                                                                                                                  |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -167,6 +167,7 @@ To debug a failed Build, open its logs in the **Builds** tab, or start an agent 
 | **Hooks**                   | Command-based hooks from `.cursor/hooks.json` run in the cloud; see [Hooks in the cloud](#hooks-in-the-cloud)                                                                                                                                                                                                                                                                                                       |
 | **Subagents**               | Built-in and custom [subagents](./subagents.md) work in Cloud Agents; MCP servers for cloud subagents come from the team configuration                                                                                                                                                                                                                                                                              |
 | **Agent metadata and OIDC** | A local socket serves the agent ID, owner, current turn, and workspace as plain text, and mints OIDC tokens                                                                                                                                                                                                                                                                                                         |
+| **Apps**                    | Ask a Cloud Agent explicitly to build an app (or to deploy an existing GitHub repo as one) and Cursor handles hosting, a Postgres database if needed, auth behind Cursor sign-in, and secrets. Publishing runs deterministic and agentic security checks before returning a live link; share with invited people, your team, or (individual plans, or when a team admin allows it) publicly. Not supported in local agents |
 
 Cloud Agents use a curated selection of models; you can pick the context window size for supported models. A larger window increases token usage.
 
@@ -355,6 +356,10 @@ Core endpoints:
 | `POST /v1/agents/{id}/runs/{runId}/cancel`, `GET /v1/agents/{id}/usage` | Cancel a run; read token usage and cost                                                                                            |
 | `GET /v1/agents/{id}/artifacts` and download                            | List and fetch screenshots, videos, and logs                                                                                       |
 | Archive, unarchive, delete permanently                                  | Lifecycle; delete removes transcript and artifacts                                                                                 |
+| `/v1/environments` (create, list, get, `PATCH`, delete), `/history`, `/builds`, `/builds/active` | Manage saved environments and their Builds; a create can include up to 500 repositories, and only environments with two or more repositories can change them |
+| `/v1/secrets`, `/v1/team/secrets/{name}`, `/v1/me/secrets/{name}`, `/v1/environments/{id}/secrets/{name}` | List secrets (never with values) and create, rotate, or delete team, personal, and environment secrets |
+| `/v1/projects` (beta)                                                   | Create a Project (starts its coordinator agent), list its agents, rename, archive; needs a user API key, not a service account key |
+| `GET /v1/automations`, `GET` and `PATCH /v1/automations/{id}`           | List and read automations; `PATCH` changes only the automation's model                                                             |
 | Workers and pools                                                       | Register pools, list workers, watch and claim pending requests (self-hosted)                                                       |
 | `GET /v1/models`, API key info, list repositories                       | Discovery                                                                                                                          |
 

@@ -121,7 +121,7 @@ A plugin is a directory with a `plugin.json` manifest inside a `.claude-plugin/`
 - **LSP server config** (`.lsp.json`): Language server connections for code intelligence
 - **Background monitors** (`monitors/monitors.json`): Commands that run in the background and stream output to Claude as notifications
 - **Executables** (`bin/`): Binaries added to the Bash tool's `PATH` while the plugin is enabled
-- **Default settings** (`settings.json`): Configuration applied when the plugin is enabled (currently supports `agent` and `subagentStatusLine` keys)
+- **Default settings** (`settings.json`): Configuration applied when the plugin is enabled. The `agent` key is deprecated as of v2.1.323 (it still applies but warns at startup and in `claude plugin validate`), and the `subagentStatusLine` key was removed
 
 A minimal plugin needs only the manifest. You add components based on what the plugin should do.
 
@@ -313,6 +313,8 @@ claude plugin validate ./my-plugin
 ```
 
 This checks `plugin.json` / `marketplace.json` JSON syntax, duplicate plugin names, and source paths.
+
+To declare the Claude Code versions a plugin works on, add an `engines` field with a semver range to `plugin.json`, such as `"engines": { "claude-code": ">=2.1.400" }` (v2.1.323+). Omit `engines` if the plugin must load on v2.0.15 through v2.1.75, which reject the field.
 
 The [anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official) repository on GitHub is the best reference for structure and conventions. The internal plugins developed by Anthropic follow the same specification that community plugins use.
 
