@@ -291,3 +291,10 @@ Permissions and sandboxing are complementary security layers:
 - **Sandboxing** provides OS-level enforcement that restricts Bash commands and their child processes. It applies only to Bash, but does so at the OS level regardless of what Claude decides.
 
 Use both for defense-in-depth: permission deny rules block Claude from even attempting restricted actions, while sandbox restrictions catch anything that slips through (such as prompt injection bypassing Claude's judgment).
+
+The sandbox has two modes, with the same filesystem and network restrictions:
+
+- **Regular permissions mode:** every Bash command goes through the normal permission flow, even when sandboxed. Setting `"sandbox": { "enabled": true }` in settings turns this mode on.
+- **Auto-allow mode:** commands that run inside the sandbox are approved without a prompt. Also set `sandbox.autoAllowBashIfSandboxed: true` to get it. Content-scoped ask rules (such as `Bash(git push *)`), deny rules, and commands that run outside the sandbox still follow the normal flow.
+
+A repository's settings can change `autoAllowBashIfSandboxed`; set the key in managed settings to keep a repository from changing it.
