@@ -70,6 +70,10 @@ In auto mode (and `bypassPermissions`), the terminal prompt for a removal of a c
 
 If the classifier blocks an action **3 times in a row** or **20 times total** in one session, auto mode pauses and Claude reverts to prompting for each action. Approving the prompted action resumes auto mode. Any allowed action resets the consecutive counter, while the total counter persists for the session. These thresholds are not configurable. In non-interactive mode (`-p`), repeated blocks abort the session since there is no user to prompt.
 
+### Unchecked actions in non-interactive runs
+
+From v2.1.337, when auto mode denies an action because its safety check couldn't give a verdict, a `claude -p` or Agent SDK run ends with `is_error: true` in its result and `claude -p` exits with code 1. Each such denial in the result's `permission_denials` carries an `auto_mode_unchecked` field saying why (`no_check_in_session` or `no_verdict`). Set `CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR=1` in the launch environment to keep `is_error` false; with text or JSON output, `claude -p` can still exit with code 1 if the safety check doesn't run for the session.
+
 ## Comparison with other permission modes
 
 | Mode                  | Flag                             | Behavior                                                                                                                                                       |
