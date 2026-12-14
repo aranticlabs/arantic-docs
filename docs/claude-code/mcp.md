@@ -65,11 +65,17 @@ Manage configured servers with:
 
 ```bash
 claude mcp list             # List servers with health status
-claude mcp get <name>       # Show one server's configuration
+claude mcp get <name>       # Show one server's configuration (secret headers and env values print as [REDACTED], v2.1.346+)
 claude mcp remove <name>    # Remove a server (also clears its OAuth tokens)
 claude mcp add-json <name> '<json>'          # Add from a JSON snippet
 claude mcp add-json <name> -              # Read the JSON from stdin (keeps tokens off the command line)
 claude mcp add-from-claude-desktop           # Import servers from Claude Desktop (macOS/WSL)
+```
+
+To add a remote server to your claude.ai account as a connector (so it is available wherever you use that login), use `--web` with a name and the server's `https://` address. This requires a claude.ai login on a paid plan (v2.1.330+; v2.1.332+ on Team or Enterprise), and isn't available on third-party providers:
+
+```bash
+claude mcp add --web notion https://mcp.notion.com/mcp
 ```
 
 ### Configuration format
