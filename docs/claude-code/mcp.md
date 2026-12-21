@@ -72,6 +72,14 @@ claude mcp add-json <name> -              # Read the JSON from stdin (keeps toke
 claude mcp add-from-claude-desktop           # Import servers from Claude Desktop (macOS/WSL)
 ```
 
+To add a remote server to your claude.ai account as a **connector** instead of to your Claude Code configuration, use `--web` with a name and the server's `https://` address. This requires a claude.ai login on a paid plan (v2.1.330+ on Pro, Max, or Ultra; v2.1.332+ on Team or Enterprise):
+
+```bash
+claude mcp add --web notion https://mcp.notion.com/mcp
+```
+
+Claude Code opens claude.ai so you can connect the server (or prints the link, for example over SSH) and waits up to 10 minutes for you to finish. Then run `/reload-plugins` or start a new session to load the connector's tools. A connector lives on your claude.ai account, so `claude mcp remove` cannot remove it; remove it at claude.ai instead. For scopes, headers, or OAuth options, use `--transport http`.
+
 ### Configuration format
 
 If you prefer to edit `.mcp.json` (project scope) directly, servers use the same `mcpServers` shape. Use `${VAR}` and `${VAR:-default}` expansion in `command`, `args`, `env`, `url`, and `headers` rather than hardcoding secrets:
@@ -124,9 +132,9 @@ claude mcp logout <name>    # Clear the stored credentials
 
 For example, `claude mcp login sentry` opens the browser flow for a server named `sentry`. On a machine with no browser available (such as an SSH session or a Linux host with no display server), the command prints the authorization URL instead: open it on your local machine and paste the full redirect URL back at the prompt. Pass `--no-browser` to force this URL prompt even when a local browser is detected.
 
-### Skills from MCP servers (beta)
+### Skills from MCP servers
 
-An MCP server can also provide [skills](./skills) alongside its tools, through the MCP Skills extension. This works for claude.ai connectors, servers you add, and servers from plugins, and requires Claude Code v2.1.331 or later. Type `/` (or run `/skills`) to find them. A server skill's name is `<server>:<skill>`, so a `pdf` skill on a server named `docs` runs as:
+An MCP server can also provide [skills](./skills) alongside its tools, through Skills over MCP (generally available since v2.1.353). This works for claude.ai connectors, servers you add, and servers from plugins. It requires Claude Code v2.1.331 or later, and v2.1.347 or later for skills from claude.ai connectors. Type `/` (or run `/skills`) to find them. A server skill's name is `<server>:<skill>`, so a `pdf` skill on a server named `docs` runs as:
 
 ```text
 /docs:pdf report.pdf
@@ -135,8 +143,20 @@ An MCP server can also provide [skills](./skills) alongside its tools, through t
 What to know before you rely on them:
 
 - **Approvals:** in auto mode the classifier decides whether a skill loads; in Manual or `acceptEdits` mode you get a prompt, and **Allow this version** skips it until the server changes the skill. Permission rules such as `Skill(mcp__docs__*)` (deny, ask, or allow) or `Skill(docs:pdf)` (deny one skill) control a server's skills.
-- **Availability:** on by default for Pro, Max, and Ultra logins; off for Team and Enterprise until an admin turns them on (`disableDirectMcpSkills: false` in managed settings for non-connector servers). They need a Fable model, or Opus 4.8, Sonnet 5, Haiku 5.5, or later, on a direct Anthropic connection, and are not supported in `claude -p`, cloud sessions, GitHub Actions, the Agent SDK, or on cloud providers.
+- **Availability:** on by default for Pro, Max, and Ultra logins, and with an API key or Console login; off for Team and Enterprise until an admin turns them on (the **Skills over MCP** connector setting, plus `disableDirectMcpSkills: false` in managed settings for other servers). On **January 21, 2027** they turn on by default for Team and Enterprise members (except organizations with HIPAA, zero data retention, or customer-managed keys); admins who want them off must select **Keep disabled** and set `disableDirectMcpSkills: true` before then. They need a Fable model, or Opus 4.8, Sonnet 5, Haiku 5.5, or later. They work in the terminal, VS Code, local Desktop sessions, and cloud sessions started at claude.ai/code, but not in `claude -p`, GitHub Actions, the Agent SDK, or through a custom `ANTHROPIC_BASE_URL`, `apiKeyHelper`, or `ANTHROPIC_AUTH_TOKEN`. On Bedrock, Vertex (Agent Platform), and Foundry they are off until an admin sets `disableDirectMcpSkills: false` (v2.1.347+).
 - **Trust:** skills can direct Claude to run code and servers can change them at any time. Only Directory and (on Enterprise, when enabled) custom connectors are security-scanned, so add only servers you trust.
+
+### Subscribing to MCP events (beta)
+
+If a connected server offers MCP events (for example, a finished build), Claude can subscribe to one and start working when it arrives. This public beta requires Claude Code v2.1.345 or later, a claude.ai login on Pro, Max, or Ultra, a local interactive terminal session with Code Mode off, no LLM gateway, a model that supports auto mode, and an HTTP or stdio server you added yourself (claude.ai connectors are not supported yet). Turn it on at launch:
+
+```bash
+CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS=1 claude
+```
+
+Then ask Claude which events it can subscribe to and approve the permission prompt for one. Stop a subscription by asking Claude, or in `/tasks` (select it and press `x`); exiting or `/clear` also ends it. Claude stops responding to events after 20 responses without a message from you. Subscribing is not available in `bypassPermissions` or `dontAsk` mode.
+
+> **Only subscribe to events from servers you trust.** Event content can carry prompt injection, and Claude acts on it with your current permissions while you are away.
 
 ## Recommended daily-use servers
 
