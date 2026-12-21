@@ -65,20 +65,22 @@ Manage configured servers with:
 
 ```bash
 claude mcp list             # List servers with health status
-claude mcp get <name>       # Show one server's configuration
+claude mcp get <name>       # Show one server's configuration (secret headers and env values print as [REDACTED], v2.1.346+)
 claude mcp remove <name>    # Remove a server (also clears its OAuth tokens)
 claude mcp add-json <name> '<json>'          # Add from a JSON snippet
 claude mcp add-json <name> -              # Read the JSON from stdin (keeps tokens off the command line)
 claude mcp add-from-claude-desktop           # Import servers from Claude Desktop (macOS/WSL)
 ```
 
-To add a remote server to your claude.ai account as a **connector** instead of to your Claude Code configuration, use `--web` with a name and the server's `https://` address. This requires a claude.ai login on a paid plan (v2.1.330+ on Pro, Max, or Ultra; v2.1.332+ on Team or Enterprise):
+### Adding a server as a claude.ai connector
+
+To add a remote server to your claude.ai account as a connector instead of to your Claude Code configuration, use `--web` with a name and the server's `https://` address. It requires a claude.ai login on a paid plan (v2.1.330+ on Pro, Max, or Ultra; v2.1.332+ on Team or Enterprise):
 
 ```bash
 claude mcp add --web notion https://mcp.notion.com/mcp
 ```
 
-Claude Code opens claude.ai so you can connect the server (or prints the link, for example over SSH) and waits up to 10 minutes for you to finish. Then run `/reload-plugins` or start a new session to load the connector's tools. A connector lives on your claude.ai account, so `claude mcp remove` cannot remove it; remove it at claude.ai instead. For scopes, headers, or OAuth options, use `--transport http`.
+Claude Code opens claude.ai in your browser (or prints the link, for example over SSH) so you can connect the server there, then waits until the connector is connected. Run `/reload-plugins` in an open session, or start a new one, to load its tools. Because the connector lives on your account, `claude mcp remove` cannot remove it: manage it at claude.ai/customize/connectors. On Team and Enterprise plans, an Owner may need to add the connector for the organization first. `--web` takes no scope, header, or OAuth options, and is not available on third-party providers; use `--transport http` in those cases.
 
 ### Configuration format
 

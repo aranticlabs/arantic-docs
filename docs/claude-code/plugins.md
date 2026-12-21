@@ -50,6 +50,18 @@ By default plugins install at user scope (available in all your projects). You c
 /plugin install formatter@claude-plugins-official --scope project
 ```
 
+Since v2.1.339, typing `/plugin install <name>@<marketplace>` yourself (or picking the plugin from the command's suggestion list) installs at user scope without a confirmation step.
+
+### Installing from a git address
+
+In a terminal session (v2.1.337+), you can install a plugin straight from its repository with a GitHub `owner/repo`, an `https://` clone URL, or a `git@` address:
+
+```text
+/plugin install your-org/deploy-helper
+```
+
+There is no confirmation step, so read the plugin's source before you install it. A repository with one plugin installs at user scope; with several, Claude Code lists their names so you can pick one with `/plugin install <plugin>@<marketplace>`.
+
 ### Managing installed plugins
 
 ```bash
