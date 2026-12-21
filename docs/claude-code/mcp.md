@@ -65,7 +65,7 @@ Manage configured servers with:
 
 ```bash
 claude mcp list             # List servers with health status
-claude mcp get <name>       # Show one server's configuration
+claude mcp get <name>       # Show one server's configuration (secret headers and env values print as [REDACTED], v2.1.346+)
 claude mcp remove <name>    # Remove a server (also clears its OAuth tokens)
 claude mcp add-json <name> '<json>'          # Add from a JSON snippet
 claude mcp add-json <name> -              # Read the JSON from stdin (keeps tokens off the command line)
