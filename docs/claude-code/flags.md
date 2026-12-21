@@ -30,7 +30,7 @@ To delete all local state for a project (transcripts, task lists, debug logs, fi
 | `--from-pr [number]`          | Start a session from a GitHub pull request                                                             |
 | `--teleport`                  | Pull a session started on the web or iOS app into the local terminal                                   |
 | `--session-id <uuid>`         | Use a specific session ID (must be a valid UUID)                                                       |
-| `--desktop`                   | Open the Claude Desktop app on the current directory and exit (macOS and x64 Windows, requires a Claude subscription and v2.1.285 or later) |
+| `--desktop`                   | Open the Claude Desktop app on the current directory and exit (macOS, Windows, and Linux desktops outside WSL; requires a Claude subscription and v2.1.285 or later, with v2.1.334+ on ARM64 Windows and v2.1.335+ on Linux) |
 
 ## Model and effort
 
@@ -41,6 +41,7 @@ To delete all local state for a project (transcripts, task lists, debug logs, fi
 | `--effort <level>`         | Set reasoning depth: `low`, `medium`, `high`, `xhigh`, `max`, or `ultracode`. Available levels depend on the model. `ultracode` requests `xhigh` effort with ultracode turned on.              |
 | `--max-budget-usd 5`       | Set a spending cap for the session (headless mode only)                                                                                                                                                     |
 | `--max-turns 20`           | Limit the number of agentic turns                                                                                                                                                                           |
+| `--autocompact <auto\|tokens>` | Set the auto-compact window for this session only, without changing saved settings (e.g. `claude --autocompact 500k`). Accepts the same values as `/autocompact` (v2.1.221+) |
 
 ## Permissions and tool control
 
