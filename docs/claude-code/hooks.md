@@ -339,7 +339,7 @@ By default, a command or HTTP hook that fails to start, times out, exits with a 
 }
 ```
 
-`onFailure` applies only to `command` and `http` hooks, and has no effect on `Stop`, `SubagentStop`, `TaskCompleted`, `TeammateIdle`, or background hooks that set `async` or `asyncRewake`.
+`onFailure` takes `"continue"` or `"block"` and works on `command`, `http`, and `mcp_tool` hooks (`mcp_tool` support requires v2.1.328 or later). For an `mcp_tool` hook, a failure means its server isn't connected or its tool returns an error. Set `"onFailure": "continue"` when the action should go ahead even if the hook fails. The field has no effect on `Stop`, `SubagentStop`, `TaskCompleted`, `TeammateIdle`, or background hooks that set `async` or `asyncRewake`.
 
 ### Delegate to an MCP tool
 
