@@ -62,6 +62,8 @@ As of v2.1.142, Claude Code ignores `defaultMode: "auto"` in project and local s
 
 On a direct connection to the Anthropic API, cloud providers, and LLM gateways, Claude Code can ask the server to review auto mode actions as part of the session's model requests instead of sending its own classifier requests. Which sessions ask by default depends on the version and plan (see the [official permission modes page](https://code.claude.com/docs/en/permission-modes#server-side-classifier-review)). Set `CLAUDE_CODE_AUTO_MODE_SERVER=0` to always use Claude Code's own classifier requests. On a direct Anthropic API connection, this variable requires v2.1.281 or later.
 
+> **Client-side fallback ends February 16, 2027.** From that date, auto mode's checks come only from server-side review: v2.1.345 or later ignores `CLAUDE_CODE_AUTO_MODE_SERVER=0` outside cloud sessions, and earlier versions can get permission prompts, denials, or request errors for actions auto mode would check. Sessions the server does not review (for example behind a gateway that drops the review request or results, with a non-Claude model, or in a region without the checks yet) get approval prompts or denials instead. To keep auto mode working, update to v2.1.345 or later and confirm that `/status` shows **Auto mode server** as `Enabled`. See [Keep auto mode's checks](https://code.claude.com/docs/en/auto-mode-classifier-billing#keep-auto-modes-checks).
+
 ### Critical-path removal prompts
 
 In auto mode (and `bypassPermissions`), the terminal prompt for a removal of a critical path, such as a system directory, shows a two-minute countdown. If it runs out before you answer, Claude Code denies the command. Press any key to stop the countdown. After three unanswered prompts in a session, further critical-path removals are denied immediately. Requires v2.1.281 or later. Set `CLAUDE_CODE_DISABLE_DANGEROUS_RM_TIMEOUT=1` in the environment that launches Claude Code to turn off the time limit; in auto mode those removals then go to the classifier.
@@ -69,6 +71,10 @@ In auto mode (and `bypassPermissions`), the terminal prompt for a removal of a c
 ### Circuit breaker
 
 If the classifier blocks an action **3 times in a row** or **20 times total** in one session, auto mode pauses and Claude reverts to prompting for each action. Approving the prompted action resumes auto mode. Any allowed action resets the consecutive counter, while the total counter persists for the session. These thresholds are not configurable. In non-interactive mode (`-p`), repeated blocks abort the session since there is no user to prompt.
+
+### Unchecked actions in non-interactive runs
+
+From v2.1.337, when auto mode denies an action because its safety check couldn't give a verdict, a `claude -p` or Agent SDK run ends with `is_error: true` in its result and `claude -p` exits with code 1. Each such denial in the result's `permission_denials` carries an `auto_mode_unchecked` field saying why (`no_check_in_session` or `no_verdict`). Set `CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR=1` in the launch environment to keep `is_error` false; with text or JSON output, `claude -p` can still exit with code 1 if the safety check doesn't run for the session.
 
 ## Comparison with other permission modes
 
