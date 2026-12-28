@@ -153,6 +153,10 @@ Deny and ask rules can match a tool's top-level input parameter with the `Tool(p
 
 The value accepts `*` as a wildcard, so `Agent(isolation:*)` matches any explicit isolation value. Each rule names one parameter; to gate on two parameters, write two separate rules. Parameter matching only applies to `deny` and `ask` rules; allow rules continue to use each tool's own specifier syntax.
 
+You cannot match a tool's primary content field this way, such as `command` for Bash or `file_path` for Read, Edit, and Write. Claude Code ignores a rule like `Bash(command:rm *)` and shows a startup warning. Use `Bash(rm *)` instead.
+
+For tools from an MCP server, see [MCP tool rules](#mcp-tool-rules).
+
 ### Tool name wildcards
 
 Deny and ask rules also accept a glob in the tool-name position. `"*"` matches every tool, and `"mcp__*"` matches every MCP tool across all servers, which is the simplest way to deny a whole class of tools at once:
@@ -210,6 +214,24 @@ mcp__puppeteer__navigate # One specific tool
 ```
 
 Since v2.1.299, an MCP allow rule matches only the server it names: `mcp__a` no longer matches a server named `a__b`. To cover every tool of a server, use `mcp__<server>__*` with the server's full normalized name.
+
+To block or ask about an MCP tool based on a parameter's value, add a deny or ask rule in the form `mcp__<server>__<tool>(param:value)` to a settings file (requires v2.1.352 or later). This example blocks pull requests to any repository whose name starts with `acme-private`:
+
+```json
+{
+  "permissions": {
+    "deny": ["mcp__github__create_pull_request(repo:acme-private*)"]
+  }
+}
+```
+
+MCP parameter rules match more broadly than those for built-in tools:
+
+- **Letter case is ignored** in the parameter's name and value.
+- **Lists** match when any element matches.
+- **Objects**, and lists containing an object, always match, without checking the value you wrote.
+
+Each rule must name one tool and one parameter. Claude Code skips rules for a whole server (`mcp__github(repo:x)`) or a tool pattern (`mcp__github__*(repo:x)`), as well as MCP allow rules with parentheses. Run `claude doctor` to see skipped rules.
 
 ### Agent (subagent) rules
 
