@@ -330,4 +330,14 @@ To declare the Claude Code versions a plugin works on, add an `engines` field wi
 
 The [anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official) repository on GitHub is the best reference for structure and conventions. The internal plugins developed by Anthropic follow the same specification that community plugins use.
 
-Reviewed community submissions are published to the public community marketplace (add it with `/plugin marketplace add anthropics/claude-plugins-community`, then install plugins from it using the `claude-community` name, for example `/plugin install <plugin-name>@claude-community`). The official marketplace (`claude-plugins-official`) is curated separately by Anthropic and has no application process. See the official Claude Code docs for the current plugin submission process.
+To offer a plugin to everyone, submit it to [Anthropic's directory](https://claude.ai/directory) through the developer portal at [claude.ai/directory/manage](https://claude.ai/directory/manage). Submitting requires a paid claude.ai plan, and on Team and Enterprise a role that can submit, such as Owner. If your organization isn't verified, the directory refuses plugins that include certain components, such as a hook or a local MCP server. To find problems that would get a submission refused, run the directory checks first (v2.1.305 or later):
+
+```bash
+claude plugin validate ./my-plugin --profile directory --strict
+```
+
+The official marketplace (`claude-plugins-official`) doesn't take submissions through the portal. See [Submit to Anthropic's directory](https://code.claude.com/docs/en/plugins/publish#submit-to-anthropics-directory) for the full process.
+
+:::warning
+The community marketplace (`claude-community`, from `anthropics/claude-plugins-community`) is deprecated, and plugins you installed from it may stop loading. If you sign in with a claude.ai account, add the plugin at [claude.ai/plugins](https://claude.ai/plugins), restart Claude Code, and check that `claude plugin list` shows `<plugin>@synced`. Then run `claude plugin disable <plugin>@claude-community`. Otherwise, look for the plugin in the official marketplace or its author's own marketplace.
+:::
