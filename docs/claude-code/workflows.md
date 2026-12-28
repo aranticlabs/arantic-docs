@@ -435,8 +435,8 @@ Not every step needs the most capable (and expensive) model:
 
 | Task type                                           | Recommended model |
 | --------------------------------------------------- | ----------------- |
-| Architecture decisions, complex reasoning           | Opus              |
-| Code generation, standard implementation            | Sonnet            |
+| Most coding, architecture, complex multi-step work  | Opus              |
+| Lighter, well-scoped tasks                          | Sonnet            |
 | Mechanical tasks (formatting, search, simple edits) | Haiku             |
 
 Set the model in frontmatter:

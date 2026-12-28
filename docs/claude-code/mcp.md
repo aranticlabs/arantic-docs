@@ -82,6 +82,18 @@ claude mcp add --web notion https://mcp.notion.com/mcp
 
 Claude Code opens claude.ai in your browser (or prints the link, for example over SSH) so you can connect the server there, then waits until the connector is connected. Run `/reload-plugins` in an open session, or start a new one, to load its tools. Because the connector lives on your account, `claude mcp remove` cannot remove it: manage it at claude.ai/customize/connectors. On Team and Enterprise plans, an Owner may need to add the connector for the organization first. `--web` takes no scope, header, or OAuth options, and is not available on third-party providers; use `--transport http` in those cases.
 
+### Sending files to a connector (beta)
+
+Claude can send a file from your computer to a connector that supports file transfers. Ask for it and name the file:
+
+```text
+Attach ./reports/q3-summary.pdf to the ticket I opened today
+```
+
+You approve the first transfer to each connector, even in auto or `bypassPermissions` mode. After that, files can go to the same connector without a prompt, as your permission mode and rules allow, including in later sessions. Google Drive, Gmail, and Microsoft 365 use their own file tools and skip that first-transfer prompt.
+
+This requires Claude Code v2.1.333 or later, an interactive local session in the terminal or VS Code with Code Mode off, no custom `ANTHROPIC_BASE_URL`, and a connector added in claude.ai from the Anthropic Directory. Files can be up to 499 MiB. On Team and Enterprise plans, an Owner must first turn on **File uploads to connectors** in the organization's connector settings.
+
 ### Configuration format
 
 If you prefer to edit `.mcp.json` (project scope) directly, servers use the same `mcpServers` shape. Use `${VAR}` and `${VAR:-default}` expansion in `command`, `args`, `env`, `url`, and `headers` rather than hardcoding secrets:
