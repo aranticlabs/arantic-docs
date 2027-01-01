@@ -245,21 +245,29 @@ Hooks run deterministic commands at specific lifecycle events. They're ideal for
     "PostToolUse": [
       {
         "matcher": "Edit|Write",
-        "command": "npx prettier --write $CLAUDE_FILE_PATH"
-      },
-      {
-        "matcher": "Edit|Write",
-        "command": "npx eslint --fix $CLAUDE_FILE_PATH"
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=$(jq -r '.tool_input.file_path') && npx prettier --write --ignore-unknown \"$f\" && npx eslint --fix \"$f\""
+          }
+        ]
       }
     ],
     "TaskCompleted": [
       {
-        "command": "npm test"
+        "hooks": [
+          {
+            "type": "command",
+            "command": "npm test >&2 || exit 2"
+          }
+        ]
       }
     ]
   }
 }
 ```
+
+The first hook reads the edited file's path from the JSON that Claude Code passes on stdin, using [`jq`](https://jqlang.org/). The second exits with code 2 when tests fail, which keeps the task open and sends the test output to Claude.
 
 **Why hooks instead of instructions:** Instructions in CLAUDE.md ask Claude to format code or run tests. It usually does, but not always. Hooks guarantee it. Use hooks for anything that must happen every time: formatting, linting, security scans, test runs.
 
