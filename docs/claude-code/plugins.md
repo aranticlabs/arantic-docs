@@ -50,6 +50,18 @@ By default plugins install at user scope (available in all your projects). You c
 /plugin install formatter@claude-plugins-official --scope project
 ```
 
+Since v2.1.339, typing `/plugin install <name>@<marketplace>` yourself (or picking the plugin from the command's suggestion list) installs at user scope without a confirmation step.
+
+### Installing from a git address
+
+In a terminal session (v2.1.337+), you can install a plugin straight from its repository with a GitHub `owner/repo`, an `https://` clone URL, or a `git@` address:
+
+```text
+/plugin install your-org/deploy-helper
+```
+
+There is no confirmation step, so read the plugin's source before you install it. A repository with one plugin installs at user scope; with several, Claude Code lists their names so you can pick one with `/plugin install <plugin>@<marketplace>`.
+
 ### Managing installed plugins
 
 ```bash
@@ -318,4 +330,14 @@ To declare the Claude Code versions a plugin works on, add an `engines` field wi
 
 The [anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official) repository on GitHub is the best reference for structure and conventions. The internal plugins developed by Anthropic follow the same specification that community plugins use.
 
-Reviewed community submissions are published to the public community marketplace (add it with `/plugin marketplace add anthropics/claude-plugins-community`, then install plugins from it using the `claude-community` name, for example `/plugin install <plugin-name>@claude-community`). The official marketplace (`claude-plugins-official`) is curated separately by Anthropic and has no application process. See the official Claude Code docs for the current plugin submission process.
+To offer a plugin to everyone, submit it to [Anthropic's directory](https://claude.ai/directory) through the developer portal at [claude.ai/directory/manage](https://claude.ai/directory/manage). Submitting requires a paid claude.ai plan, and on Team and Enterprise a role that can submit, such as Owner. If your organization isn't verified, the directory refuses plugins that include certain components, such as a hook or a local MCP server. To find problems that would get a submission refused, run the directory checks first (v2.1.305 or later):
+
+```bash
+claude plugin validate ./my-plugin --profile directory --strict
+```
+
+The official marketplace (`claude-plugins-official`) doesn't take submissions through the portal. See [Submit to Anthropic's directory](https://code.claude.com/docs/en/plugins/publish#submit-to-anthropics-directory) for the full process.
+
+:::warning
+The community marketplace (`claude-community`, from `anthropics/claude-plugins-community`) is deprecated, and plugins you installed from it may stop loading. If you sign in with a claude.ai account, add the plugin at [claude.ai/plugins](https://claude.ai/plugins), restart Claude Code, and check that `claude plugin list` shows `<plugin>@synced`. Then run `claude plugin disable <plugin>@claude-community`. Otherwise, look for the plugin in the official marketplace or its author's own marketplace.
+:::

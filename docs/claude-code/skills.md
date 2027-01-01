@@ -418,7 +418,7 @@ Skills compound when a team or organization runs the same definitions. This walk
 
 ### Skills from MCP servers
 
-MCP servers can also provide skills (public beta, v2.1.331+). They appear in the `/` menu as `<server>:<skill>`, alongside your own skills. Claude gets no `allowed-tools` grant from an MCP skill, and an `allow` rule for the skill's name does not skip its prompt (set a rule for its server instead). See [Skills from MCP servers](./mcp#skills-from-mcp-servers-beta) for approvals and availability.
+MCP servers can also provide skills (generally available since v2.1.353; requires v2.1.331+). They appear in the `/` menu as `<server>:<skill>`, alongside your own skills. Claude gets no `allowed-tools` grant from an MCP skill, and an `allow` rule for the skill's name does not skip its prompt (set a rule for its server instead). See [Skills from MCP servers](./mcp#skills-from-mcp-servers) for approvals and availability.
 
 ### Skills and Subagents
 

@@ -37,7 +37,7 @@ Claude Code supports several permission modes that change how much Claude prompt
 
 The `default` mode is now labelled **Manual** across the CLI, `--help`, VS Code, and JetBrains, and `--permission-mode manual` is accepted as an alias for `default`. From v2.1.203, the status bar shows a gray `⏸ manual mode on` badge while it is active. The stored setting value remains `default`.
 
-On **Pro, Max, and Team** plans, new terminal and VS Code sessions now start in `auto` mode by default (requires v2.1.228+, or v2.1.233+ on native Windows), once your account and model support it. On Enterprise, the Anthropic API, and cloud providers, sessions start in Manual mode. See the [Auto Mode](./auto-mode) page for details and how to change the starting mode.
+With v2.1.283 or later, new interactive terminal and VS Code sessions start in `auto` mode by default on every plan and provider, once your account and model support it. See the [Auto Mode](./auto-mode) page for details and how to change the starting mode.
 
 Set a default mode in your settings:
 
@@ -65,7 +65,7 @@ Claude can read files and run shell commands to explore, but cannot edit source 
 
 ### auto mode
 
-Uses a classifier model to evaluate each tool call before execution. Safe actions proceed automatically, risky ones get blocked. On Pro, Max, and Team plans, auto mode is the built-in starting mode for new terminal and VS Code sessions (requires Claude Code v2.1.228 or later; v2.1.233 or later on native Windows). Enterprise plans and Anthropic API accounts start in Manual mode unless you set `defaultMode: "auto"`. See the [Auto Mode](./auto-mode) page for full details.
+Uses a classifier model to evaluate each tool call before execution. Safe actions proceed automatically, risky ones get blocked. With v2.1.283 or later, auto mode is the built-in starting mode for new interactive terminal and VS Code sessions on every plan and provider. See the [Auto Mode](./auto-mode) page for full details.
 
 ### dontAsk mode
 
@@ -153,6 +153,10 @@ Deny and ask rules can match a tool's top-level input parameter with the `Tool(p
 
 The value accepts `*` as a wildcard, so `Agent(isolation:*)` matches any explicit isolation value. Each rule names one parameter; to gate on two parameters, write two separate rules. Parameter matching only applies to `deny` and `ask` rules; allow rules continue to use each tool's own specifier syntax.
 
+You cannot match a tool's primary content field this way, such as `command` for Bash or `file_path` for Read, Edit, and Write. Claude Code ignores a rule like `Bash(command:rm *)` and shows a startup warning. Use `Bash(rm *)` instead.
+
+For tools from an MCP server, see [MCP tool rules](#mcp-tool-rules).
+
 ### Tool name wildcards
 
 Deny and ask rules also accept a glob in the tool-name position. `"*"` matches every tool, and `"mcp__*"` matches every MCP tool across all servers, which is the simplest way to deny a whole class of tools at once:
@@ -211,6 +215,24 @@ mcp__puppeteer__navigate # One specific tool
 
 Since v2.1.299, an MCP allow rule matches only the server it names: `mcp__a` no longer matches a server named `a__b`. To cover every tool of a server, use `mcp__<server>__*` with the server's full normalized name.
 
+To block or ask about an MCP tool based on a parameter's value, add a deny or ask rule in the form `mcp__<server>__<tool>(param:value)` to a settings file (requires v2.1.352 or later). This example blocks pull requests to any repository whose name starts with `acme-private`:
+
+```json
+{
+  "permissions": {
+    "deny": ["mcp__github__create_pull_request(repo:acme-private*)"]
+  }
+}
+```
+
+MCP parameter rules match more broadly than those for built-in tools:
+
+- **Letter case is ignored** in the parameter's name and value.
+- **Lists** match when any element matches.
+- **Objects**, and lists containing an object, always match, without checking the value you wrote.
+
+Each rule must name one tool and one parameter. Claude Code skips rules for a whole server (`mcp__github(repo:x)`) or a tool pattern (`mcp__github__*(repo:x)`), as well as MCP allow rules with parentheses. Run `claude doctor` to see skipped rules.
+
 ### Agent (subagent) rules
 
 Use `Agent(AgentName)` rules to control which subagents Claude can use:
@@ -262,7 +284,7 @@ Key organization-policy settings:
 | Setting                                               | Effect                                                                             |
 | ----------------------------------------------------- | ---------------------------------------------------------------------------------- |
 | `permissions.disableBypassPermissionsMode: "disable"` | Prevents users from using bypassPermissions mode                                   |
-| `permissions.disableAutoMode: "disable"`              | Removes auto mode entirely, including as the default starting mode on Pro/Max/Team |
+| `permissions.disableAutoMode: "disable"`              | Removes auto mode entirely, including as the default starting mode           |
 | `allowManagedPermissionRulesOnly: true`               | Only managed allow/ask/deny rules apply; user/project rules are ignored            |
 | `permissions.denyInsteadOfPrompting`                  | Denies a call that would otherwise wait on a permission prompt, so the turn continues (v2.1.319+) |
 | `sandbox.autoAllowBashIfSandboxed: true`              | Keeps sandboxed Bash commands running without prompts; by default they follow the normal permission flow (v2.1.325+) |
@@ -285,7 +307,7 @@ If a tool is denied at any level, no other level can allow it.
 
 ## Sandbox mode
 
-For additional OS-level isolation, use `/sandbox` or `--sandbox` to restrict what Bash commands can access at the filesystem and network level.
+For additional OS-level isolation, run `/sandbox` and choose a sandbox mode to restrict what Bash commands can access at the filesystem and network level.
 
 Permissions and sandboxing are complementary security layers:
 
@@ -300,3 +322,28 @@ The sandbox has two modes, with the same filesystem and network restrictions:
 - **Auto-allow mode:** commands that run inside the sandbox are approved without a prompt. Also set `sandbox.autoAllowBashIfSandboxed: true` to get it. Content-scoped ask rules (such as `Bash(git push *)`), deny rules, and commands that run outside the sandbox still follow the normal flow.
 
 A repository's settings can change `autoAllowBashIfSandboxed`; set the key in managed settings to keep a repository from changing it.
+
+### Ask before sandboxed commands use a path
+
+List paths under `sandbox.filesystem.ask` (v2.1.354 or later) to keep sandboxed commands out of them until you approve. If a blocked command's error names the path, you see a permission prompt after Claude finishes responding. Entries are path strings, or objects with a `path` and optional `access`, `reason`, and `yesLasts` fields:
+
+```json
+{
+  "sandbox": {
+    "filesystem": {
+      "ask": [
+        "~/Notes",
+        { "path": "~/Reports", "access": "write", "yesLasts": "session" }
+      ]
+    }
+  }
+}
+```
+
+This blocks access to `~/Notes`, and only writes to `~/Reports`. `"yesLasts": "session"` removes the choice to save your approval for later sessions.
+
+The list applies to sandboxed commands only: Claude's own file tools and commands that run outside the sandbox are not affected. In `claude -p` runs, the path stays blocked with no prompt.
+
+:::warning
+Bash sandboxing is not a security boundary. Anyone who can choose the commands Claude runs, for example through a malicious repository, can get around it. To limit what Claude Code itself can reach, run it in a container or virtual machine.
+:::

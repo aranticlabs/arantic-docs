@@ -101,6 +101,8 @@ This means the root file's rules apply everywhere, while component-specific rule
 
 Your personal preferences that apply to every project. Lives at `~/.claude/CLAUDE.md`. Not tied to any repository.
 
+If you set `CLAUDE_CONFIG_DIR`, Claude Code reads `CLAUDE.md` from that directory instead, and since v2.1.347 instruction files in `~/.claude` can stop loading. To keep your existing file, add `@~/.claude/CLAUDE.md` to `$CLAUDE_CONFIG_DIR/CLAUDE.md`; for personal rules, make `$CLAUDE_CONFIG_DIR/rules/` a symlink to `~/.claude/rules`.
+
 Use this for things like:
 
 ```markdown

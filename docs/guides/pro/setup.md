@@ -36,26 +36,40 @@ Add to `.claude/settings.json`:
     "PostToolUse": [
       {
         "matcher": "Edit|Write",
-        "command": "npx prettier --write $CLAUDE_FILE_PATH"
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=$(jq -r '.tool_input.file_path') && npx prettier --write --ignore-unknown \"$f\""
+          }
+        ]
       }
     ]
   }
 }
 ```
 
-**Example: run linting after task completion**
+Each event holds a list of matcher groups, and each group needs its own inner `hooks` array. Claude Code passes the event details to the command as JSON on stdin, so this example reads the edited file's path with [`jq`](https://jqlang.org/), which must be installed.
+
+**Example: keep a task open until linting passes**
 
 ```json
 {
   "hooks": {
     "TaskCompleted": [
       {
-        "command": "npm run lint -- --fix"
+        "hooks": [
+          {
+            "type": "command",
+            "command": "npm run lint -- --fix >&2 || exit 2"
+          }
+        ]
       }
     ]
   }
 }
 ```
+
+A `TaskCompleted` hook that exits with code 2 keeps the task open and sends its stderr output to Claude as feedback. Other failing exit codes don't block the task.
 
 For all hook events and configuration options, see [Hooks](/claude-code/hooks).
 
@@ -153,7 +167,7 @@ For all CLI flags and output formats, see [Flags](/claude-code/flags).
 
 ## 6. Advanced MCP configuration
 
-Connect multiple MCP servers for a rich tool ecosystem:
+Connect multiple MCP servers for a rich tool ecosystem. Define servers you share with your team in `.mcp.json` at the project root:
 
 ```json
 {
@@ -170,14 +184,14 @@ Connect multiple MCP servers for a rich tool ecosystem:
       }
     },
     "remote-tools": {
-      "type": "sse",
-      "url": "https://mcp.example.com/sse"
+      "type": "http",
+      "url": "https://mcp.example.com/mcp"
     }
   }
 }
 ```
 
-Remote SSE servers are useful for shared team tools hosted on internal infrastructure.
+Remote HTTP servers are useful for shared team tools hosted on internal infrastructure. The older SSE transport is deprecated, so use HTTP where the server supports it.
 
 For server types, authentication, and troubleshooting, see [MCP Servers](/claude-code/mcp).
 
@@ -187,12 +201,14 @@ Plugins are packaged extensions that can be shared with your team or the communi
 
 ```text
 my-plugin/
-├── plugin.json          # Plugin metadata and configuration
-├── commands/
-│   └── analyze.md       # Skills bundled with the plugin
-└── rules/
-    └── conventions.md   # Rules bundled with the plugin
+├── .claude-plugin/
+│   └── plugin.json      # Plugin metadata and configuration
+└── skills/
+    └── analyze/
+        └── SKILL.md     # Skill bundled with the plugin
 ```
+
+To share a plugin through your repository, place it under `.claude/skills/`, or list a marketplace plugin under `enabledPlugins` in `.claude/settings.json`. Claude Code does not scan a project's `.claude/plugins/` directory.
 
 For the plugin specification and publishing process, see [Plugins](/claude-code/plugins).
 
@@ -212,7 +228,7 @@ For more context management strategies, see [Managing Context](/claude-code/cont
 
 ## 9. Complete settings.json
 
-Here's a full `.claude/settings.json` combining permissions, hooks, and MCP servers:
+Here's a full `.claude/settings.json` combining permissions and hooks. MCP servers go in `.mcp.json` instead (see [section 6](#6-advanced-mcp-configuration)), because Claude Code does not read an `mcpServers` key in `settings.json`.
 
 ```json
 {
@@ -231,20 +247,24 @@ Here's a full `.claude/settings.json` combining permissions, hooks, and MCP serv
     "PostToolUse": [
       {
         "matcher": "Edit|Write",
-        "command": "npx prettier --write $CLAUDE_FILE_PATH"
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=$(jq -r '.tool_input.file_path') && npx prettier --write --ignore-unknown \"$f\""
+          }
+        ]
       }
     ],
     "TaskCompleted": [
       {
-        "command": "npm run lint -- --fix"
+        "hooks": [
+          {
+            "type": "command",
+            "command": "npm run lint -- --fix >&2 || exit 2"
+          }
+        ]
       }
     ]
-  },
-  "mcpServers": {
-    "context7": {
-      "command": "npx",
-      "args": ["-y", "@upstash/context7-mcp@latest"]
-    }
   }
 }
 ```
@@ -256,21 +276,22 @@ A fully configured pro setup looks like this:
 ```text
 your-project/
 ├── CLAUDE.md                              # Project memory
+├── .mcp.json                              # MCP servers shared with the team
 ├── .claude/
-│   ├── settings.json                      # Permissions + hooks + MCP
+│   ├── settings.json                      # Permissions + hooks
 │   ├── commands/
 │   │   ├── review.md                      # Code review skill
 │   │   └── feature.md                     # Feature workflow skill
 │   ├── rules/
 │   │   ├── api-conventions.md             # API patterns
 │   │   └── testing-standards.md           # Test requirements
-│   └── plugins/
+│   └── skills/
 │       └── my-plugin/                     # Custom plugin
-│           ├── plugin.json
-│           ├── commands/
-│           │   └── analyze.md
-│           └── rules/
-│               └── conventions.md
+│           ├── .claude-plugin/
+│           │   └── plugin.json
+│           └── skills/
+│               └── analyze/
+│                   └── SKILL.md
 ├── .github/
 │   └── workflows/
 │       └── ai-review.yml                  # CI integration

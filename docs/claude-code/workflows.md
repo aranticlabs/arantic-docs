@@ -128,7 +128,7 @@ Key frontmatter fields for subagents:
 **Important limits and defaults:**
 
 - A subagent can spawn its own subagents, up to three layers below the main conversation by default (set `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` to change the depth)
-- Up to 20 subagents run concurrently by default (set `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` to change the limit)
+- At least 20 subagents can run concurrently by default (set `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` to change the limit)
 - Use the main conversation to chain subagents sequentially when a later step depends on an earlier one
 
 ### Hooks
@@ -435,8 +435,8 @@ Not every step needs the most capable (and expensive) model:
 
 | Task type                                           | Recommended model |
 | --------------------------------------------------- | ----------------- |
-| Architecture decisions, complex reasoning           | Opus              |
-| Code generation, standard implementation            | Sonnet            |
+| Most coding, architecture, complex multi-step work  | Opus              |
+| Lighter, well-scoped tasks                          | Sonnet            |
 | Mechanical tasks (formatting, search, simple edits) | Haiku             |
 
 Set the model in frontmatter:

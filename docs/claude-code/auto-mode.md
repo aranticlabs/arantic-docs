@@ -62,6 +62,8 @@ As of v2.1.142, Claude Code ignores `defaultMode: "auto"` in project and local s
 
 On a direct connection to the Anthropic API, cloud providers, and LLM gateways, Claude Code can ask the server to review auto mode actions as part of the session's model requests instead of sending its own classifier requests. Which sessions ask by default depends on the version and plan (see the [official permission modes page](https://code.claude.com/docs/en/permission-modes#server-side-classifier-review)). Set `CLAUDE_CODE_AUTO_MODE_SERVER=0` to always use Claude Code's own classifier requests. On a direct Anthropic API connection, this variable requires v2.1.281 or later.
 
+> **Client-side fallback ends February 16, 2027.** From that date, auto mode's checks come only from server-side review: v2.1.345 or later ignores `CLAUDE_CODE_AUTO_MODE_SERVER=0` outside cloud sessions, and earlier versions can get permission prompts, denials, or request errors for actions auto mode would check. Sessions the server does not review (for example behind a gateway that drops the review request or results, with a non-Claude model, or in a region without the checks yet) get approval prompts or denials instead. To keep auto mode working, update to v2.1.345 or later and confirm that `/status` shows **Auto mode server** as `Enabled`. See [Keep auto mode's checks](https://code.claude.com/docs/en/auto-mode-classifier-billing#keep-auto-modes-checks).
+
 ### Critical-path removal prompts
 
 In auto mode (and `bypassPermissions`), the terminal prompt for a removal of a critical path, such as a system directory, shows a two-minute countdown. If it runs out before you answer, Claude Code denies the command. Press any key to stop the countdown. After three unanswered prompts in a session, further critical-path removals are denied immediately. Requires v2.1.281 or later. Set `CLAUDE_CODE_DISABLE_DANGEROUS_RM_TIMEOUT=1` in the environment that launches Claude Code to turn off the time limit; in auto mode those removals then go to the classifier.
@@ -69,6 +71,10 @@ In auto mode (and `bypassPermissions`), the terminal prompt for a removal of a c
 ### Circuit breaker
 
 If the classifier blocks an action **3 times in a row** or **20 times total** in one session, auto mode pauses and Claude reverts to prompting for each action. Approving the prompted action resumes auto mode. Any allowed action resets the consecutive counter, while the total counter persists for the session. These thresholds are not configurable. In non-interactive mode (`-p`), repeated blocks abort the session since there is no user to prompt.
+
+### Unchecked actions in non-interactive runs
+
+From v2.1.337, when auto mode denies an action because its safety check couldn't give a verdict, a `claude -p` or Agent SDK run ends with `is_error: true` in its result and `claude -p` exits with code 1. Each such denial in the result's `permission_denials` carries an `auto_mode_unchecked` field saying why (`no_check_in_session` or `no_verdict`). Set `CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR=1` in the launch environment to keep `is_error` false; with text or JSON output, `claude -p` can still exit with code 1 if the safety check doesn't run for the session.
 
 ## Comparison with other permission modes
 
@@ -173,17 +179,27 @@ Set `CLAUDE_CODE_AUTO_MODE_MODEL` (v2.1.302 or later) to a full model ID to pick
 }
 ```
 
-The variable is ignored in some cases: if you set Claude Opus 5, Sonnet 5.5, or Opus 5.5, or your organization's model policy excludes the model, the default classifier model reviews instead. If your provider cannot serve the model, classifier checks fail and Claude Code denies each action it checks. To verify which model ran, start a session with `claude --permission-mode auto --debug-file classifier-debug.log` and search the log for `classifier_request_started`.
+The variable is ignored in some cases: if you set Claude Opus 5 or later or Sonnet 5.5 or later, or your organization's model policy excludes the model, the default classifier model reviews instead. If your provider cannot serve the model, classifier checks fail and Claude Code denies each action it checks. To verify which model ran, start a session with `claude --permission-mode auto --debug-file classifier-debug.log` and search the log for `classifier_request_started`.
 
 ## Availability
 
 | Requirement            | Detail                                                                                                                                                                                                                                                                                                                                                                             |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Plans**              | All plans (Pro, Max, Team, Enterprise, and the Anthropic API). On Team and Enterprise, auto mode is available by default and an admin can turn it off. From v2.1.283 it is the built-in starting permission mode for interactive terminal and VS Code sessions on every plan; before that, only on Pro, Max, and Team.                                                             |
-| **Models**             | On the Anthropic API and Claude Platform on AWS: Claude Opus 4.6 or later, Sonnet 4.6 or later, or a Fable model. On Amazon Bedrock, Google Cloud's Agent Platform, Microsoft Foundry, and signed-in Claude apps gateway sessions: only Claude Sonnet 5 or later, Opus 4.7 or later, and the Fable models.                                                                         |
+| **Models**             | Claude Opus 4.6 or later, Sonnet 4.6 or later, Haiku 5.5, or a Fable model. The same models work on Amazon Bedrock, Google Cloud's Agent Platform, Microsoft Foundry, and signed-in Claude apps gateway sessions, where Opus 4.6 and Sonnet 4.6 need v2.1.328 or later and Haiku 5.5 needs v2.1.293 or later.                                                                         |
 | **Providers**          | Available by default on the Anthropic API, Claude Platform on AWS, Amazon Bedrock, Google Cloud's Agent Platform, and Microsoft Foundry. From v2.1.207 no opt-in is required; in v2.1.158 through v2.1.206, Bedrock, Agent Platform, and Foundry needed `CLAUDE_CODE_ENABLE_AUTO_MODE=1`. The variable is still accepted for compatibility but has no effect from v2.1.207 onward. |
-| **Not available**      | Sonnet 4.5, Opus 4.5, Haiku, and Claude 3 models on any provider                                                                                                                                                                                                                                                                                                                   |
+| **Not available**      | Sonnet 4.5, Opus 4.5, Haiku 4.5, and Claude 3 models on any provider                                                                                                                                                                                                                                                                                                                   |
 | **Enterprise opt-out** | Admins can disable with `permissions.disableAutoMode` set to `"disable"` in managed settings                                                                                                                                                                                                                                                                                       |
+
+### Keep auto mode working after February 16, 2027
+
+Where server-side review is available, the server checks most auto mode actions as part of the session's own model requests. Claude Code's separate classifier requests are the fallback, and that fallback is being phased out. Before February 16, 2027:
+
+1. Update every Claude Code install to v2.1.345 or later.
+2. If you use an LLM gateway or proxy, have it pass the `anthropic-beta` header, the `safeguards` request field, and the `safeguard_results` response field through unchanged.
+3. Remove `CLAUDE_CODE_AUTO_MODE_SERVER=0` if you set it. From that date, Claude Code ignores the `0` outside cloud sessions.
+
+Then restart Claude Code and check that `/status` shows **Auto mode server** as **Enabled**. Sessions without server-side review can show a permission prompt, or deny the action, where auto mode would have checked it. See [Auto mode classifier request charges](https://code.claude.com/docs/en/auto-mode-classifier-billing) for the details.
 
 ## Caveats
 

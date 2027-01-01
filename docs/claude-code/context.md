@@ -50,16 +50,19 @@ Claude Code enables extended thinking by default, giving Claude space to reason 
 
 ### Effort levels
 
-On supported models (Sonnet 4.6, Sonnet 5, Sonnet 5.5, Opus 4.6, Opus 4.7, Opus 4.8, Opus 5, Opus 5.5, and the Fable models), thinking uses **adaptive reasoning**: the model dynamically allocates thinking tokens based on your effort level and the task at hand. This means Claude responds faster to routine prompts and reserves deeper thinking for steps that benefit from it.
+On supported models (Sonnet 4.6 and later, Opus 4.6 and later, Haiku 5.5, and the Fable models), thinking uses **adaptive reasoning**: the model dynamically allocates thinking tokens based on your effort level and the task at hand. This means Claude responds faster to routine prompts and reserves deeper thinking for steps that benefit from it.
+
+The default effort level depends on the model: `medium` on Opus 5.5 and later, Sonnet 5.5 and later, Haiku 5.5, and Fable 5.2, `xhigh` on Opus 4.7, and `high` on the other supported models. Claude Code saves the level you pick per model, so a level saved for Opus 5.5 does not carry over to Opus 5.6.
 
 | Way to adjust                | How                                                                                                          |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | `/effort [level]`            | Set session effort: `low`, `medium`, `high`, `xhigh`, or `max` (available levels depend on the model)        |
 | `--effort <level>`           | Set effort at startup via CLI flag                                                                           |
+| `Shift+Up` / `Shift+Down`    | Raise or lower effort for the current session (or `Ctrl+X` then `=` / `-`, for terminals such as Apple Terminal that don't pass the Shift keys). On cloud providers, needs v2.1.354+ and a 5.5 or later model (Fable 5.1 or later); not available through a Claude apps gateway |
 | `CLAUDE_CODE_EFFORT_LEVEL`   | Set effort via environment variable                                                                          |
 | `Option+T` (macOS) / `Alt+T` | Toggle thinking on or off for the current session                                                            |
-| `/config`                    | Set a global default across all projects                                                                     |
-| `ultrathink` in prompt       | Adds an in-context instruction for deeper reasoning on that turn (does not change your effort level setting; runs at xhigh effort on Opus 5.5, Sonnet 5.5, Haiku 5.5, Fable 5.2, and Fable 5.1) |
+| `/config`                    | Turn thinking on or off as a global default across all projects                                              |
+| `ultrathink` in prompt       | Adds an in-context instruction for deeper reasoning on that turn (does not change your effort level setting; runs at xhigh effort on Opus 5.5 and later, Sonnet 5.5 and later, Haiku 5.5, and Fable 5.1 and later) |
 
 ### Viewing thinking
 
@@ -67,4 +70,4 @@ Press `Ctrl+O` to toggle verbose mode. Claude's internal reasoning appears as gr
 
 ### Limiting thinking tokens
 
-Use the `MAX_THINKING_TOKENS` environment variable to cap the thinking budget. On Sonnet 4.6 and Opus 4.6, set `CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING=1` to revert to a fixed budget that `MAX_THINKING_TOKENS` controls. Opus 4.7 and later, Sonnet 5 and later, and the Fable models always use adaptive reasoning and ignore that setting; on those models `MAX_THINKING_TOKENS=0` turns thinking off, except on Opus 5.5, Sonnet 5.5, and the Fable models, where thinking cannot be turned off.
+Use the `MAX_THINKING_TOKENS` environment variable to cap the thinking budget. On Sonnet 4.6 and Opus 4.6, set `CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING=1` to revert to a fixed budget that `MAX_THINKING_TOKENS` controls. Opus 4.7 and later, Sonnet 5 and later, Haiku 5.5, and the Fable models always use adaptive reasoning and ignore that setting. `MAX_THINKING_TOKENS=0` turns thinking off on the Anthropic API, except on Opus 5.5 and later, Sonnet 5.5 and later, Haiku 5.5, and the Fable models, where thinking cannot be turned off. Lower the effort level on those models instead.
