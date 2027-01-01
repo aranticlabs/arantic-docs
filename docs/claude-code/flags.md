@@ -75,6 +75,15 @@ To delete all local state for a project (transcripts, task lists, debug logs, fi
 | `--no-session-persistence` | Do not save the session to disk (headless mode only)                                                                                    |
 | `--bare`                   | Minimal mode: skip auto-discovery of hooks, skills, plugins, MCP servers, auto memory, and CLAUDE.md. Faster starts for scripted calls. |
 
+When background work starts another turn in a `--output-format json` run, `result` holds only the last turn's text. Since v2.1.353, `earlier_results` lists Claude's answers from earlier turns, oldest first, and is present only when there are any:
+
+```bash
+claude -p "Run the test suite in the background and report the result" \
+  --allowedTools "Bash" \
+  --output-format json \
+  | jq -r '.earlier_results[]?, .result'
+```
+
 ## Background agents
 
 | Flag                    | Purpose                                                                                                        |
@@ -144,11 +153,11 @@ To delete all local state for a project (transcripts, task lists, debug logs, fi
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `CLAUDE_CODE_EFFORT_LEVEL`                 | Set effort level: `low`, `medium`, `high`, `xhigh`, or `max`                                                                                                                         |
 | `CLAUDE_CODE_MAX_MCP_DESCRIPTION_LENGTH`   | Cap the length in characters of each MCP tool description and server instructions sent to the model (default `2048`; requires v2.1.280 or later)                                     |
-| `CLAUDE_CODE_AUTO_MODE_SERVER`             | Set to `0` to make auto mode use Claude Code's own classifier requests instead of asking the server to review actions (direct API connections need v2.1.281+)                        |
+| `CLAUDE_CODE_AUTO_MODE_SERVER`             | Set to `0` to make auto mode use Claude Code's own classifier requests instead of asking the server to review actions (direct API connections need v2.1.281+). From February 16, 2027, v2.1.345 or later ignores the `0` outside cloud sessions |
 | `CLAUDE_CODE_DISABLE_DANGEROUS_RM_TIMEOUT` | Set to `1` to turn off the time limit on critical-path removal prompts (requires v2.1.281 or later)                                                                                  |
 | `CLAUDE_CODE_RESTRICTED`                   | Set to `1` to start in restricted mode without the command- and code-running tools (equivalent to the `--restricted` flag; requires v2.1.248 or later)                               |
-| `MAX_THINKING_TOKENS`                      | Control how many tokens the model uses for reasoning (set to `0` to disable thinking)                                                                                                |
-| `CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING`    | Set to `1` to revert to a fixed thinking token budget instead of adaptive reasoning (applies to Sonnet 4.6 and Opus 4.6 only; Opus 5.5 and Sonnet 5.5 always use adaptive reasoning) |
+| `MAX_THINKING_TOKENS`                      | Control how many tokens the model uses for reasoning (set to `0` to disable thinking on models that allow it; Opus 5.5 and later, Sonnet 5.5 and later, Haiku 5.5, and the Fable models do not)                                                                                               |
+| `CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING`    | Set to `1` to revert to a fixed thinking token budget instead of adaptive reasoning (applies to Sonnet 4.6 and Opus 4.6 only; Opus 4.7 and later, Sonnet 5 and later, Haiku 5.5, and the Fable models always use adaptive reasoning) |
 | `CLAUDE_CODE_DISABLE_AUTO_MEMORY`          | Set to `1` to disable auto memory globally                                                                                                                                           |
 | `CLAUDE_CODE_MAX_WEB_SEARCHES_PER_SESSION` | Tune the per-session cap on WebSearch calls (default `200`) that stops runaway loops                                                                                                 |
 | `CLAUDE_CODE_WEB_SEARCH_MODEL`             | Choose the model that runs WebSearch searches and summarizes results in local sessions: an alias such as `sonnet`, a full model ID, or `inherit` (v2.1.349+)                         |

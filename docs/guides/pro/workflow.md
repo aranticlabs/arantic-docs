@@ -267,12 +267,13 @@ For the full hooks reference, see [Hooks](/claude-code/hooks).
 
 ## Choosing the right model
 
-Different models excel at different tasks. Match the model to the job for the best cost-to-quality ratio.
+Different models excel at different tasks. Match the model to the job for the best cost-to-quality ratio. Anthropic recommends starting with Opus for most coding and other complex, multi-step work, and switching to Sonnet, which costs less, for lighter, well-scoped tasks.
 
 | Task                   | Recommended model | Why                                   |
 | ---------------------- | ----------------- | ------------------------------------- |
 | Architecture decisions | Opus              | Best reasoning for complex trade-offs |
-| Feature implementation | Sonnet            | Fast, high-quality code generation    |
+| Feature implementation | Opus              | Recommended start for most coding     |
+| Small, scoped changes  | Sonnet            | Costs less on routine work            |
 | Mechanical refactoring | Haiku             | Quick, cheap for repetitive changes   |
 | Test generation        | Sonnet            | Good balance of speed and coverage    |
 | Code review            | Opus              | Catches subtle issues                 |
@@ -283,6 +284,18 @@ Different models excel at different tasks. Match the model to the job for the be
 ```text
 /model sonnet
 ```
+
+This also saves the model as your default for new sessions. To switch for the current session only, run `/model` and press `s` on a row in the picker.
+
+**Know what the aliases resolve to.** `opus`, `sonnet`, and `haiku` move to newer versions over time. Since v2.1.354, `opus` is Opus 5.6 and `sonnet` is Sonnet 5.6 on the Anthropic API, and Opus 5.6 is the default model on Pro, Max, Ultra, Team, and Anthropic API accounts. Enterprise plans stay on Opus 5.5 until the organization allows 5.6. To pin a version, use its full name:
+
+```text
+/model claude-opus-5-5
+```
+
+:::note
+Opus 5.6 requires data retention unless Anthropic has confirmed your organization's eligibility to use it under zero data retention (ZDR). If you depend on ZDR, check the [ZDR model availability](https://code.claude.com/docs/en/zero-data-retention#model-availability-under-zdr) before switching.
+:::
 
 **Set a default model for a skill** by adding to the command file:
 
